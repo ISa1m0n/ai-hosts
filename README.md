@@ -214,8 +214,16 @@ EU-адресу, выбор `MAIN` (самый быстрый живой) и `AL
 в 6 часов. Журнал: `tools/geohide-probe.log`.
 
 При включённом VPN или запущенном zapret проверка пропускается: результат был бы ложным.
-Статус Gemini пишется в `health.txt` комментарием: `clean` (чат работает),
-`ai-only` (чат отдаёт `/sorry`, живой только AI Studio), `dead` (не отвечает ничего).
+`# gemini:` в `health.txt` описывает только страницы: `clean` (Gemini и AI Studio ответили без
+перенаправления на `/sorry`), `ai-only` (прошла только проверка AI Studio), `dead` (нет подходящего адреса).
+
+При полном переборе, если обе страницы доступны, скрипт отправляет одно анонимное `hi` только через
+выбранный `GEMINI`. Идея проверки взята из [gemini-fix](https://github.com/RustForNew/gemini-fix).
+Результат виден в `tools/geohide-probe.log`, а при очередной записи `health.txt` попадает в `# gemini-model:`:
+`answered` (получен текст реплики), `region-blocked` (Google вернул 1060), `denied` (отказ в доступе),
+`captcha`, `unknown` (тайм-аут или нераспознанный ответ), `not-tested` (запрос не отправлялся).
+Эта проверка не меняет выбор IP и не проверяет вход в аккаунт. Вручную её можно запустить отдельно:
+`powershell -NoProfile -ExecutionPolicy Bypass -File tools\test-gemini-model.ps1 -Address <IP из строки GEMINI>`.
 
 ### Установка
 

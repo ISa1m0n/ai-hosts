@@ -12,7 +12,7 @@
 https://dns.dagami.ru/dns-query
 https://dns.geodema.love/dns-query
 https://dns.bezmezhau.com/dns-query
-https://dns.zapret.moe/dns-query
+https://doh.zapret.moe/dns-query
 https://dns.dns-ai.ru/dns-query
 https://dns.malw.link/dns-query
 https://dns.magicdns.ru/dns-query

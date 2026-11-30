@@ -18,8 +18,8 @@
      (у openrouter.ai Cloudflare режет российский IP) - живой прокси. Новый адрес
      пишется в custom-hosts.txt, затем ждётся пересборка и вызывается DnsConf.
   3. Для Gemini ищет адрес без google.com/sorry: сначала среди DoH-ответов, потом среди
-     проверенных адресов. Статус Gemini пишется комментарием в health.txt:
-     clean / ai-only / dead.
+     проверенных адресов. Проверка страниц (clean / ai-only / dead) и ответ модели
+     без входа пишутся отдельно в журнал и при публикации health.txt.
   4. Если MAIN/ALT/GEMINI отличаются от health.txt в форке, коммитит новый health.txt через
      GitHub API. Коммит запускает пересборку hosts-ai.txt, а сразу после коммита скрипт
      отправляет repository_dispatch в DnsConf, чтобы NextDNS обновился без ожидания крона.
@@ -51,7 +51,7 @@ if (Test-Path $DohFile) {
   $DohServers = @(Get-Content $DohFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'http*' })
 }
 if ($DohServers.Count -eq 0) {
-  $DohServers = @('https://dns.dagami.ru/dns-query', 'https://dns.zapret.moe/dns-query', 'https://dns.bezmezhau.com/dns-query')
+  $DohServers = @('https://dns.dagami.ru/dns-query', 'https://doh.zapret.moe/dns-query', 'https://dns.bezmezhau.com/dns-query')
 }
 $DohTimeout   = 4
 # Домены для оценки покрытия. Чужой DoH-прокси обычно проксирует не весь список,
@@ -502,14 +502,16 @@ foreach ($ip in $cand) {
   if ($t.Ai -and -not $aiOnly) { $aiOnly = $ip }
 }
 $geminiState = 'dead'
+$modelState = 'not-tested'
 if ($gemini) {
   $geminiState = 'clean'
-  Log "Gemini: чистый адрес $gemini"
+  $modelState = & (Join-Path $PSScriptRoot 'test-gemini-model.ps1') -Address $gemini
+  Log "Gemini ${gemini}: страницы открываются; модель без входа: $modelState"
 } elseif ($aiOnly) {
   $geminiState = 'ai-only'
   $gemini = $aiOnly
-  Log "Gemini: веб-чат отдаёт /sorry везде, выбран $aiOnly только ради AI Studio"
-  Alert 'gemini-sorry' 'ai-hosts: Gemini-чат недоступен' 'Все адреса отдают google.com/sorry. Живой только AI Studio. Скорее всего, Google ограничил эти IP, настраивать нечего.'
+  Log "Gemini: выбран $aiOnly только для страницы AI Studio; модель не проверялась"
+  Alert 'gemini-sorry' 'ai-hosts: страница Gemini недоступна' 'Подходящий адрес найден только для страницы AI Studio.'
 } else {
   Log 'Gemini: подходящего адреса нет, оставляю прежний'
   Alert 'gemini-dead' 'ai-hosts: Gemini лёг' 'Ни веб-чат, ни AI Studio не отвечают ни на одном адресе. Нужен свежий адрес через DoH.'
@@ -518,7 +520,7 @@ if (-not $gemini) { $gemini = $cur.GEMINI }   # нет лучшего - оста
 
 # --- 3. нужно ли обновлять health.txt ---
 if (-not $ForceCommit -and $main -eq $cur.MAIN -and $alt -eq $cur.ALT -and $gemini -eq $cur.GEMINI) {
-  Log "Без изменений: MAIN=$main ALT=$alt GEMINI=$gemini ($geminiState)"
+  Log "Без изменений: MAIN=$main ALT=$alt GEMINI=$gemini (страницы: $geminiState, модель: $modelState)"
   if ($pinChanges.Count -gt 0) {
     if (Wait-PinsBuilt $pinChanges) { Log 'hosts-ai.txt пересобран с новыми пинами' }
     else { Log 'Пересборка пинов не успела за 4 минуты, запускаю DnsConf на том, что есть' }
@@ -532,6 +534,7 @@ $body = @("# Пишется tools/geohide-probe.ps1 с ПК пользовате
           "# source: $source",
           "# coverage: $($covMain.Ok)/$($covMain.Total)",
           "# gemini: $geminiState",
+          "# gemini-model: $modelState",
           "MAIN $main $($scores[$main])",
           "ALT $alt $($scores[$alt])")
 if ($gemini) { $body += "GEMINI $gemini" }
