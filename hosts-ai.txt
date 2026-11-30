@@ -308,7 +308,7 @@
 109.120.187.249 miro.com
 109.120.187.249 www.miro.com
 # Custom (custom-hosts.txt)
-142.251.151.2 gemini.google.com
+217.144.190.216 gemini.google.com
 142.251.151.2 gemini.google
 142.251.151.2 bard.google.com
 217.144.190.216 aistudio.google.com
