@@ -314,7 +314,7 @@
 217.144.190.216 aistudio.google.com
 217.144.190.216 alkalimakersuite-pa.clients6.google.com
 142.251.151.2 geminiweb-pa.clients.google.com
-142.251.151.2 geminiweb-pa.clients6.google.com
+217.144.190.216 geminiweb-pa.clients6.google.com
 142.251.151.2 people-pa.clients6.google.com
 142.251.151.2 waa-pa.clients6.google.com
 142.251.151.2 signaler-pa.clients6.google.com
