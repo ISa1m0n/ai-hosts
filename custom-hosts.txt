@@ -18,7 +18,8 @@ bard.google.com                           @GEMINI
 aistudio.google.com                       217.144.190.216
 alkalimakersuite-pa.clients6.google.com   217.144.190.216
 geminiweb-pa.clients.google.com           @GEMINI
-geminiweb-pa.clients6.google.com          @GEMINI
+# Веб-чат после входа отправляет сообщения на /v1/processSession этого API.
+geminiweb-pa.clients6.google.com          217.144.190.216
 people-pa.clients6.google.com             @GEMINI
 waa-pa.clients6.google.com                @GEMINI
 signaler-pa.clients6.google.com           @GEMINI

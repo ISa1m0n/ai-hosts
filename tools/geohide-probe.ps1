@@ -251,6 +251,13 @@ function Test-HostsBuilt([string]$main) {
 # 403 здесь считается отказом, а не ответом: openrouter.ai так отвечает на российский IP,
 # и если принять 403 за успех, лечение выберет адрес, который для пользователя не работает.
 function Test-PinHost([string]$domain, [string]$ip) {
+  if ($domain -eq 'geminiweb-pa.clients6.google.com') {
+    # Корень этого API всегда отдаёт 404. Проверяем доступ к каналу веб-чата без сессии пользователя.
+    $code = & curl.exe --disable --noproxy '*' -s --connect-timeout 4 -m 8 -o NUL -w '%{http_code}' `
+      --resolve "${domain}:443:$ip" -X OPTIONS -H 'Origin: https://gemini.google.com' `
+      -H 'Access-Control-Request-Method: POST' "https://$domain/v1/processSession" 2>$null
+    return ($LASTEXITCODE -eq 0 -and $code -in @('200', '204'))
+  }
   $code = ("" + (& curl.exe -s --connect-timeout 4 -m 8 -o NUL -w '%{http_code}' --resolve "${domain}:443:$ip" "https://$domain/" 2>$null)).Trim()
   return ($code -match '^(200|301|302)$')
 }
