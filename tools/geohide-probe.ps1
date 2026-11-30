@@ -502,21 +502,21 @@ foreach ($ip in $cand) {
   if ($t.Ai -and -not $aiOnly) { $aiOnly = $ip }
 }
 $geminiState = 'dead'
-$modelState = 'not-tested'
 if ($gemini) {
   $geminiState = 'clean'
-  $modelState = & (Join-Path $PSScriptRoot 'test-gemini-model.ps1') -Address $gemini
-  Log "Gemini ${gemini}: страницы открываются; модель без входа: $modelState"
+  Log "Gemini ${gemini}: страницы открываются"
 } elseif ($aiOnly) {
   $geminiState = 'ai-only'
   $gemini = $aiOnly
-  Log "Gemini: выбран $aiOnly только для страницы AI Studio; модель не проверялась"
+  Log "Gemini: выбран $aiOnly только для страницы AI Studio"
   Alert 'gemini-sorry' 'ai-hosts: страница Gemini недоступна' 'Подходящий адрес найден только для страницы AI Studio.'
 } else {
   Log 'Gemini: подходящего адреса нет, оставляю прежний'
   Alert 'gemini-dead' 'ai-hosts: Gemini лёг' 'Ни веб-чат, ни AI Studio не отвечают ни на одном адресе. Нужен свежий адрес через DoH.'
 }
 if (-not $gemini) { $gemini = $cur.GEMINI }   # нет лучшего - оставляем прежний
+$modelState = & (Join-Path $PSScriptRoot 'test-gemini-model.ps1')
+Log "gemini.google.com через текущий DNS: модель без входа: $modelState"
 
 # --- 3. нужно ли обновлять health.txt ---
 if (-not $ForceCommit -and $main -eq $cur.MAIN -and $alt -eq $cur.ALT -and $gemini -eq $cur.GEMINI) {

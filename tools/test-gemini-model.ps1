@@ -1,12 +1,13 @@
-param([Parameter(Mandatory)][ipaddress]$Address)
+param([ipaddress]$Address)
 
 # Anonymous web check, independent of the browser and GitHub credentials.
-# Keep the hostname for TLS; both requests must use the selected relay.
+# By default use the active DNS route. An explicit address tests a candidate.
 $origin = 'https://gemini.google.com'
 $common = @('--disable', '--silent', '--noproxy', '*', '--ipv4', '--compressed',
-            '--connect-timeout', '4', '--max-filesize', '8388608', '--resolve',
-            "gemini.google.com:443:$Address", '-H', 'Accept-Language: en-US,en;q=0.9',
+            '--connect-timeout', '4', '--max-filesize', '8388608',
+            '-H', 'Accept-Language: en-US,en;q=0.9',
             '--write-out', '\n%{http_code} %{redirect_url}')
+if ($Address) { $common += @('--resolve', "gemini.google.com:443:$Address") }
 
 function Get-RequestFailure($lines) {
   $status = $lines[-1]
