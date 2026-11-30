@@ -13,8 +13,9 @@
 gemini.google.com                         @GEMINI
 gemini.google                             @GEMINI
 bard.google.com                           @GEMINI
-aistudio.google.com                       @GEMINI
-alkalimakersuite-pa.clients6.google.com   @GEMINI
+# У редактора AI Studio и его двух API отдельный маршрут от веб-чата Gemini.
+aistudio.google.com                       217.144.190.216
+alkalimakersuite-pa.clients6.google.com   217.144.190.216
 geminiweb-pa.clients.google.com           @GEMINI
 geminiweb-pa.clients6.google.com          @GEMINI
 people-pa.clients6.google.com             @GEMINI
@@ -22,7 +23,7 @@ waa-pa.clients6.google.com                @GEMINI
 signaler-pa.clients6.google.com           @GEMINI
 apis.google.com                           @GEMINI
 suggestqueries.google.com                 @GEMINI
-webchannel-alkalimakersuite-pa.clients6.google.com  @GEMINI
+webchannel-alkalimakersuite-pa.clients6.google.com  217.144.190.216
 
 # OpenCode и каталог моделей. 27.11.2026: прокси GeoHide эти домены не обслуживает ни на одном
 # адресе (31.25.239.132, 37.221.93.141, 109.120.187.249, 179.236.130.10 - везде TLS reset),
