@@ -1,9 +1,9 @@
 # Пишется tools/geohide-probe.ps1 с ПК пользователя (проверка с его провайдера).
-# checked 2026-12-05T18:46:36Z
+# checked 2026-12-05T22:16:12Z
 # source: DoH
 # coverage: 8/11
 # gemini: clean
 # gemini-model: answered
-MAIN 217.144.190.216 127
-ALT 217.144.190.216 127
+MAIN 217.144.190.216 130
+ALT 109.120.187.249 128
 GEMINI 142.251.151.2
