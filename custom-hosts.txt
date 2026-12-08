@@ -25,7 +25,7 @@ waa-pa.clients6.google.com                @GEMINI
 signaler-pa.clients6.google.com           @GEMINI
 apis.google.com                           @GEMINI
 suggestqueries.google.com                 @GEMINI
-webchannel-alkalimakersuite-pa.clients6.google.com  109.120.187.249
+webchannel-alkalimakersuite-pa.clients6.google.com  209.85.233.95
 
 # OpenCode и каталог моделей. 27.11.2026: прокси GeoHide эти домены не обслуживает ни на одном
 # адресе (31.25.239.132, 37.221.93.141, 109.120.187.249, 179.236.130.10 - везде TLS reset),
