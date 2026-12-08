@@ -320,7 +320,7 @@
 142.251.151.2 signaler-pa.clients6.google.com
 142.251.151.2 apis.google.com
 142.251.151.2 suggestqueries.google.com
-109.120.187.249 webchannel-alkalimakersuite-pa.clients6.google.com
+209.85.233.95 webchannel-alkalimakersuite-pa.clients6.google.com
 104.18.10.66 opencode.ai
 104.18.10.66 www.opencode.ai
 104.18.10.66 models.dev
