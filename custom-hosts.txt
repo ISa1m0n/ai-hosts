@@ -15,7 +15,7 @@ gemini.google.com                         109.120.187.249
 gemini.google                             @GEMINI
 bard.google.com                           @GEMINI
 # У редактора AI Studio и его двух API отдельный маршрут от веб-чата Gemini.
-aistudio.google.com                       217.144.190.216
+aistudio.google.com                       64.233.165.102
 alkalimakersuite-pa.clients6.google.com   142.251.143.138
 geminiweb-pa.clients.google.com           @GEMINI
 # Веб-чат после входа отправляет сообщения на /v1/processSession этого API.
