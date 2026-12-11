@@ -263,10 +263,12 @@ function Test-PinHost([string]$domain, [string]$ip) {
 }
 
 function Test-Pins {
+  # Строки с комментарием в конце тоже проверяем: они должны быть живыми, но Repair-Pins
+  # их не переписывает (там регулярка без хвоста). Так закреплённый маршрут не уедет на IP Google.
   $bad = @()
   $lines = @(& curl.exe -s -m 20 "https://raw.githubusercontent.com/$Repo/$Branch/custom-hosts.txt")
   foreach ($l in $lines) {
-    if ($l -match '^\s*([A-Za-z0-9.-]+)\s+(\d{1,3}(?:\.\d{1,3}){3})\s*$') {
+    if ($l -match '^\s*([A-Za-z0-9.-]+)\s+(\d{1,3}(?:\.\d{1,3}){3})(?:\s+#.*)?\s*$') {
       $dom = $Matches[1]; $ip = $Matches[2]
       if (-not (Test-PinHost $dom $ip)) { $bad += "$dom ($ip)" }
     }
@@ -299,6 +301,8 @@ function Repair-Pins($pool) {
   $lines = $text -split "`n"
   $changes = @()
   for ($i = 0; $i -lt $lines.Count; $i++) {
+    # Строки с комментарием в конце не трогаем: это осознанно закреплённые маршруты.
+    # Иначе самолечение уводит AI Studio на прямой IP Google, а он режется по региону.
     if ($lines[$i] -match '^(\s*)([A-Za-z0-9.-]+)(\s+)(\d{1,3}(?:\.\d{1,3}){3})(\s*)$') {
       $indent = $Matches[1]; $dom = $Matches[2]; $sep = $Matches[3]; $old = $Matches[4]; $tail = $Matches[5]
       if (Test-PinHost $dom $old) { continue }
