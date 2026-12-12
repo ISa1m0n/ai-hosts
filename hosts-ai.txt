@@ -135,9 +135,9 @@
 109.120.187.249 w.deepl.com
 109.120.187.249 write-free.www.deepl.com
 # Deezer
-2.27.169.10 deezer.com
+2.27.169.11 deezer.com
 109.120.187.249 www.deezer.com
-2.27.169.10 payment.deezer.com
+2.27.169.11 payment.deezer.com
 # ElevenLabs AI
 109.120.187.249 api.elevenlabs.io
 109.120.187.249 api.us.elevenlabs.io
@@ -236,17 +236,17 @@
 109.120.187.249 myjetbrains.com
 109.120.187.249 www.myjetbrains.com
 # Last.fm
-2.27.169.10 autodiscover.last.fm
-2.27.169.10 jira.last.fm
-2.27.169.10 last.fm
+2.27.169.11 autodiscover.last.fm
+2.27.169.11 jira.last.fm
+2.27.169.11 last.fm
 109.120.187.249 www.last.fm
-2.27.169.10 s.last.fm
-2.27.169.10 saa.last.fm
-2.27.169.10 secure.last.fm
-2.27.169.10 shop.last.fm
-2.27.169.10 store.last.fm
-2.27.169.10 support.last.fm
-2.27.169.10 wiki.last.fm
+2.27.169.11 s.last.fm
+2.27.169.11 saa.last.fm
+2.27.169.11 secure.last.fm
+2.27.169.11 shop.last.fm
+2.27.169.11 store.last.fm
+2.27.169.11 support.last.fm
+2.27.169.11 wiki.last.fm
 109.120.187.249 ws.audioscrobbler.com
 # Meta AI
 109.120.187.249 meta.ai
