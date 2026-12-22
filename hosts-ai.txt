@@ -308,13 +308,13 @@
 37.221.93.128 miro.com
 37.221.93.128 www.miro.com
 # Custom (custom-hosts.txt)
-91.218.247.249 gemini.google.com
+142.251.156.2 gemini.google.com
 142.251.152.2 gemini.google
 142.251.152.2 bard.google.com
 109.120.187.249 aistudio.google.com
 109.120.187.249 alkalimakersuite-pa.clients6.google.com
 142.251.152.2 geminiweb-pa.clients.google.com
-91.218.247.249 geminiweb-pa.clients6.google.com
+142.251.38.106 geminiweb-pa.clients6.google.com
 142.251.152.2 people-pa.clients6.google.com
 142.251.152.2 waa-pa.clients6.google.com
 142.251.152.2 signaler-pa.clients6.google.com
