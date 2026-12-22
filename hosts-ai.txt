@@ -135,9 +135,9 @@
 31.25.239.132 w.deepl.com
 31.25.239.132 write-free.www.deepl.com
 # Deezer
-31.25.239.132 deezer.com
+37.221.93.128 deezer.com
 31.25.239.132 www.deezer.com
-31.25.239.132 payment.deezer.com
+37.221.93.128 payment.deezer.com
 # ElevenLabs AI
 31.25.239.132 api.elevenlabs.io
 31.25.239.132 api.us.elevenlabs.io
@@ -236,17 +236,17 @@
 31.25.239.132 myjetbrains.com
 31.25.239.132 www.myjetbrains.com
 # Last.fm
-31.25.239.132 autodiscover.last.fm
-31.25.239.132 jira.last.fm
-31.25.239.132 last.fm
+37.221.93.128 autodiscover.last.fm
+37.221.93.128 jira.last.fm
+37.221.93.128 last.fm
 31.25.239.132 www.last.fm
-31.25.239.132 s.last.fm
-31.25.239.132 saa.last.fm
-31.25.239.132 secure.last.fm
-31.25.239.132 shop.last.fm
-31.25.239.132 store.last.fm
-31.25.239.132 support.last.fm
-31.25.239.132 wiki.last.fm
+37.221.93.128 s.last.fm
+37.221.93.128 saa.last.fm
+37.221.93.128 secure.last.fm
+37.221.93.128 shop.last.fm
+37.221.93.128 store.last.fm
+37.221.93.128 support.last.fm
+37.221.93.128 wiki.last.fm
 31.25.239.132 ws.audioscrobbler.com
 # Meta AI
 31.25.239.132 meta.ai
