@@ -6,7 +6,7 @@
 
 [![Update filtered GeoHide hosts](https://github.com/ISa1m0n/ai-hosts/actions/workflows/update-hosts.yml/badge.svg?branch=main)](https://github.com/ISa1m0n/ai-hosts/actions/workflows/update-hosts.yml)
 [![Last commit](https://img.shields.io/github/last-commit/ISa1m0n/ai-hosts/main?label=hosts-ai.txt%20updated)](https://github.com/ISa1m0n/ai-hosts/commits/main/hosts-ai.txt)
-[![Live check](https://img.shields.io/badge/live%20check-hourly%20from%20PC-informational)](tools/geohide-probe.ps1)
+[![Live check](https://img.shields.io/badge/live%20check-hourly%20from%20PC%20and%20Mi%20A1-informational)](tools/geohide-probe.py)
 
 </div>
 
@@ -20,7 +20,7 @@ hosts-файл с адресами сервисов, которые не отк�
 
 Этот форк собирает из него **свой список** - `hosts-ai.txt`: только нужные разделы,
 только рабочие адреса, плюс ручные закрепления. Пересобирается раз в сутки, после каждого
-изменения конфигов и сразу после того, как проверка с ПК переписала `health.txt`.
+изменения конфигов и сразу после того, как проверка с ПК или телефона переписала `health.txt`.
 
 Готовый файл всегда доступен по прямой ссылке:
 
@@ -146,9 +146,9 @@ ip host chatgpt.com 31.25.239.132
 - **Гонка с проверкой.** Push идёт с повторами и `pull --rebase`: бот и проверка коммитят
   в один репозиторий.
 
-## Проверка адресов с ПК
+## Проверка адресов с ПК и телефона
 
-`tools/geohide-probe.ps1`, задача в Планировщике раз в час. Полный перебор адресов -
+Основная проверка - `tools/geohide-probe.ps1`, задача в Планировщике раз в час. Полный перебор адресов -
 раз в 3 часа: TLS до `claude.ai`, `chatgpt.com` и `platform.claude.com` по каждому
 EU-адресу, выбор `MAIN` (самый быстрый живой) и `ALT` (второй), плюс поиск адреса
 для Gemini без `google.com/sorry`.
@@ -244,6 +244,35 @@ EU-адресу, выбор `MAIN` (самый быстрый живой) и `AL
 `-ForceCommit` (перезаписать `health.txt` без изменения адресов, чтобы прогнать цепочку),
 `-NoNotify` (без уведомлений).
 
+### Телефон (Mi A1)
+
+`tools/geohide-probe.py` - тот же алгоритм на Python (только stdlib), работает на домашнем
+сервере Mi A1 (postmarketOS), пока ПК выключен. Токен, журнал, состояние и кэши лежат в
+`/var/lib/ai-hosts-probe` (каталог `700`, владелец `user`, переопределяется
+`GEOHIDE_PROBE_DATA`). Нужны `python3` и токен в `token` (права `600`); `curl` не нужен,
+`notify-send` необязателен.
+
+1. Скопировать код, токен и юниты:
+   ```
+   sudo mkdir -p /usr/local/lib/ai-hosts-probe /var/lib/ai-hosts-probe
+   sudo install -m 755 tools/geohide-probe.py /usr/local/lib/ai-hosts-probe/geohide-probe.py
+   sudo install -m 700 -d -o user -g user /var/lib/ai-hosts-probe
+   install -m 600 tools/geohide-probe.token /var/lib/ai-hosts-probe/token
+   sudo install -m 644 tools/ai-hosts-probe.service /etc/systemd/system/
+   sudo install -m 644 tools/ai-hosts-probe.timer /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now ai-hosts-probe.timer
+   ```
+2. Таймер срабатывает каждый час в `:43`, при загрузке через 90 с и добивает пропущенный
+   запуск (`Persistent=true`). Служба `oneshot`, предел 15 минут; полный перебор занимает
+   около 3 минут, быстрая проверка - несколько секунд. Задача ПК запускается в `:13:30`
+   каждого часа, телефон в `:43:00`: разнос 30 минут, одновременно они не стартуют.
+   Если такт ПК поменяют, сдвинь `OnCalendar` в таймере телефона.
+3. Ручной запуск: `GEOHIDE_PROBE_DATA=/var/lib/ai-hosts-probe python3 /usr/local/lib/ai-hosts-probe/geohide-probe.py -DryRun -NoNotify`
+   (юнитом от имени `user`, без `sudo`). Журнал: `/var/lib/ai-hosts-probe/geohide-probe.log`
+   или `journalctl -u ai-hosts-probe.service`; состояние и следующий запуск:
+   `systemctl list-timers ai-hosts-probe.timer --all`.
+
 > [!IMPORTANT]
 > `.ps1` должен лежать в UTF-8 **с BOM**. Веб-редактор GitHub срезает BOM, и тогда
 > PowerShell 5.1 читает файл как cp1251: скрипт работает, но все русские сообщения
@@ -268,6 +297,8 @@ EU-адресу, выбор `MAIN` (самый быстрый живой) и `AL
 | `defaults.txt` | адреса по умолчанию (`MAIN`, `ALT`, `GEMINI`) |
 | `health.txt` | **живые адреса**, пишет проверка с ПК, перекрывает `defaults.txt` |
 | `tools/geohide-probe.ps1` | проверка адресов с ПК по расписанию, коммитит `health.txt` |
+| `tools/geohide-probe.py` | та же проверка на Python для Mi A1 (postmarketOS), без зависимостей |
+| `tools/ai-hosts-probe.service`, `.timer` | systemd-служба и таймер для пробы на телефоне |
 | `tools/doh-servers.txt` | сторонние DoH: адреса для Gemini и аварийный пул |
 | `tools/coverage-domains.txt` | домены для оценки покрытия аварийного адреса |
 | `tools/run-probe-hidden.vbs` | запускает проверку без окна консоли (действие задачи Планировщика) |
@@ -283,10 +314,12 @@ EU-адресу, выбор `MAIN` (самый быстрый живой) и `AL
    адрес реально проксирует.
 3. **Что в Actions.** Красная сборка на шаге Build filtered hosts - смотри сообщение:
    переименованный раздел, отсутствующая US-пара или сработавшая защита от потери.
-4. **Что в журнале.** `Get-Content tools\geohide-probe.log -Tail 20` - видно, какие
+4. **Что в журнале.** `Get-Content tools\geohide-probe.log -Tail 20` на ПК или
+   `tail -20 /var/lib/ai-hosts-probe/geohide-probe.log` на телефоне - видно, какие
    адреса проверялись и почему выбран текущий.
-5. **Проверить руками.** `powershell -File tools\geohide-probe.ps1 -DryRun` покажет,
-   что скрипт выберет сейчас, и ничего не изменит.
+5. **Проверить руками.** `powershell -File tools\geohide-probe.ps1 -DryRun` на ПК или
+   `python3 /usr/local/lib/ai-hosts-probe/geohide-probe.py -DryRun -NoNotify` на телефоне
+   покажет, что скрипт выберет сейчас, и ничего не изменит.
 
 ## Как менять
 

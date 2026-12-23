@@ -1,0 +1,13 @@
+[Unit]
+Description=Hourly ai-hosts GeoHide liveness probe
+
+[Timer]
+OnCalendar=*-*-* *:43:00
+OnBootSec=90s
+Persistent=true
+RandomizedDelaySec=45
+AccuracySec=1min
+Unit=ai-hosts-probe.service
+
+[Install]
+WantedBy=timers.target

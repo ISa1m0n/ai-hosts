@@ -1,0 +1,14 @@
+[Unit]
+Description=ai-hosts GeoHide liveness probe (health.txt + NextDNS sync)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=user
+Group=user
+Environment=GEOHIDE_PROBE_DATA=/var/lib/ai-hosts-probe
+Environment=HOME=/home/user
+ExecStart=/usr/sbin/python3 /usr/local/lib/ai-hosts-probe/geohide-probe.py
+TimeoutStartSec=15min
+Nice=10
