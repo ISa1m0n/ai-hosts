@@ -415,6 +415,18 @@ foreach ($l in $eu) {
 }
 $core = @($counts.Keys | Where-Object { $counts[$_] -ge 500 })
 
+# hosts/eu/hosts на GitHub обновляется редко, а eu.geohide.ru уже отдаёт
+# актуальные EU-серверы. Добавляем их к ядру, чтобы был живой резерв.
+try {
+  $resolved = @([System.Net.Dns]::GetHostAddresses('eu.geohide.ru') | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | ForEach-Object { $_.IPAddressToString } | Select-Object -Unique)
+} catch {
+  $resolved = @()
+  Log "Не удалось разрешить eu.geohide.ru: $($_.Exception.Message)"
+}
+$added = @($resolved | Where-Object { $core -notcontains $_ })
+if ($added.Count -gt 0) { Log ("eu.geohide.ru добавил адреса: " + ($added -join ' ')) }
+foreach ($ip in $added) { $core += $ip }
+
 $scores = @{}
 foreach ($ip in $core) {
   $s = Test-Proxy $ip

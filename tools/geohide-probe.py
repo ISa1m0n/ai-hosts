@@ -859,6 +859,20 @@ def main():
             counts[ip] = counts.get(ip, 0) + 1
     core = [ip for ip, c in counts.items() if c >= 500]
 
+    # hosts/eu/hosts на GitHub обновляется редко, а eu.geohide.ru уже отдаёт
+    # актуальные EU-серверы. Добавляем их к ядру, чтобы был живой резерв.
+    try:
+        resolved = sorted({info[4][0] for info in
+                           socket.getaddrinfo('eu.geohide.ru', 443, socket.AF_INET, socket.SOCK_STREAM)})
+    except Exception as e:
+        resolved = []
+        log('Не удалось разрешить eu.geohide.ru: %s' % e)
+    added = [ip for ip in resolved if ip not in core]
+    if added:
+        log('eu.geohide.ru добавил адреса: %s' % ' '.join(added))
+    for ip in added:
+        core.append(ip)
+
     scores = {}
     for ip in core:
         s = test_proxy(ip)
