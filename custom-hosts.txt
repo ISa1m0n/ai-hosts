@@ -10,8 +10,10 @@
 # Если 45.86.72.85 тоже умрёт, взять свежий IP через
 # curl --doh-url https://dns.dagami.ru/dns-query -sv https://gemini.google.com/ (строка Trying),
 # проверить curl --resolve и заменить IP во всех строках или закомментировать их (#).
-# На этом адресе веб-чат ответил на сообщение; @GEMINI возвращал ошибку региона 1060.
-gemini.google.com                         142.251.156.2
+# 29.12.2026: прямые пины Google (gemini.google.com 142.251.156.2, geminiweb-pa.clients6.google.com
+# 142.251.38.106) возвращают ошибку региона 1060 («Gemini пока не поддерживается в вашей стране»).
+# Оба хоста идут через @GEMINI, а проба выбирает адрес, который отвечает и страницей, и моделью без входа.
+gemini.google.com                         @GEMINI
 gemini.google                             @GEMINI
 bard.google.com                           @GEMINI
 # У редактора AI Studio и его двух API отдельный маршрут от веб-чата Gemini.
@@ -21,7 +23,7 @@ aistudio.google.com                       109.120.187.249  # pin: держать
 alkalimakersuite-pa.clients6.google.com   109.120.187.249  # pin: держать релей, не менять на IP Google
 geminiweb-pa.clients.google.com           @GEMINI
 # Веб-чат после входа отправляет сообщения на /v1/processSession этого API.
-geminiweb-pa.clients6.google.com          142.251.38.106
+geminiweb-pa.clients6.google.com          @GEMINI
 people-pa.clients6.google.com             @GEMINI
 waa-pa.clients6.google.com                @GEMINI
 signaler-pa.clients6.google.com           @GEMINI

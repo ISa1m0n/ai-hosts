@@ -68,6 +68,8 @@ COVER_DOMAINS = [
     'last.fm', 'www.deezer.com', 'grok.com', 'windsurf.com', 'huggingface.co',
     'meta.ai', 'opencode.ai',
 ]
+# Хосты веб-чата Gemini: для числового пина на них нужен ответ модели, а не только 200.
+GEMINI_PIN_DOMAINS = ['gemini.google.com', 'bard.google.com', 'geminiweb-pa.clients6.google.com']
 
 SSL_CTX = ssl.create_default_context()
 
@@ -428,9 +430,18 @@ def test_pin_host(domain, ip):
                          headers={'Origin': 'https://gemini.google.com',
                                   'Access-Control-Request-Method': 'POST'},
                          total_timeout=8, connect_timeout=4)
-        return r['status'] in (200, 204)
-    r = http_request(domain, ip=ip, path='/', total_timeout=8, connect_timeout=4)
-    return r['status'] in (200, 301, 302)
+        ok = r['status'] in (200, 204)
+    else:
+        r = http_request(domain, ip=ip, path='/', total_timeout=8, connect_timeout=4)
+        ok = r['status'] in (200, 301, 302)
+    if not ok:
+        return False
+    if domain in GEMINI_PIN_DOMAINS:
+        m = test_gemini_model(ip)
+        if m != 'answered':
+            log('  Пин %s на %s: модель без входа: %s' % (domain, ip, m))
+            return False
+    return True
 
 
 # --- проверка модели Gemini без входа (порт test-gemini-model.ps1) ---
@@ -477,11 +488,11 @@ def gemini_model_result(text):
     return 'unknown'
 
 
-def test_gemini_model():
+def test_gemini_model(ip=None):
     origin = 'https://gemini.google.com'
     common_hdrs = {'Accept-Language': 'en-US,en;q=0.9'}
     try:
-        page = http_request('gemini.google.com', path='/app', headers=common_hdrs,
+        page = http_request('gemini.google.com', ip=ip, path='/app', headers=common_hdrs,
                             connect_timeout=4, total_timeout=15,
                             max_body=8388608, want_headers=True)
         if page['error'] or page['status'] is None:
@@ -519,7 +530,7 @@ def test_gemini_model():
             'Content-Type': 'application/x-www-form-urlencoded',
             'Cookie': cookie,
         })
-        reply = http_request('gemini.google.com', path=endpoint + '?' + query, method='POST',
+        reply = http_request('gemini.google.com', ip=ip, path=endpoint + '?' + query, method='POST',
                              body=form, headers=hdrs, connect_timeout=4, total_timeout=45,
                              max_body=8388608)
         if reply['error'] or reply['status'] is None:
@@ -968,8 +979,11 @@ def main():
     ai_only = None
     for ip in cand:
         t = test_gemini(ip)
-        log('  Gemini %s : %s' % (ip, t['info']))
+        m = 'not-tested'
         if t['ok']:
+            m = test_gemini_model(ip)
+        log('  Gemini %s : %s, модель без входа: %s' % (ip, t['info'], m))
+        if t['ok'] and m == 'answered':
             gemini = ip
             break
         if t['ai'] and not ai_only:
@@ -977,13 +991,13 @@ def main():
     gemini_state = 'dead'
     if gemini:
         gemini_state = 'clean'
-        log('Gemini %s: страницы открываются' % gemini)
+        log('Gemini %s: страницы открываются, модель без входа отвечает' % gemini)
     elif ai_only:
         gemini_state = 'ai-only'
         gemini = ai_only
-        log('Gemini: выбран %s только для страницы AI Studio' % ai_only)
-        alert('gemini-sorry', 'ai-hosts: страница Gemini недоступна',
-              'Подходящий адрес найден только для страницы AI Studio.')
+        log('Gemini: выбран %s только для страницы AI Studio (модель не ответила)' % ai_only)
+        alert('gemini-sorry', 'ai-hosts: модель Gemini не отвечает',
+              'Подходящий адрес найден только для страницы AI Studio, модель без входа заблокирована или не ответила.')
     else:
         log('Gemini: подходящего адреса нет, оставляю прежний')
         alert('gemini-dead', 'ai-hosts: Gemini лёг',

@@ -17,9 +17,11 @@
      лечит сам: берёт прямой адрес домена из ответов DoH, а если тот не отвечает
      (у openrouter.ai Cloudflare режет российский IP) - живой прокси. Новый адрес
      пишется в custom-hosts.txt, затем ждётся пересборка и вызывается DnsConf.
-  3. Для Gemini ищет адрес без google.com/sorry: сначала среди DoH-ответов, потом среди
-     проверенных адресов. Проверка страниц (clean / ai-only / dead) и ответ модели
-     без входа пишутся отдельно в журнал и при публикации health.txt.
+  3. Для Gemini ищет адрес без google.com/sorry, на котором модель без входа реально
+     отвечает (не region-blocked): сначала среди DoH-ответов, потом среди проверенных
+     адресов. Проверка страниц (clean / ai-only / dead) и ответ модели без входа
+     пишутся отдельно в журнал и при публикации health.txt. Пины Gemini-хостов
+     самолечение тоже проверяет ответом модели, а не только кодом 200.
   4. Если MAIN/ALT/GEMINI отличаются от health.txt в форке, коммитит новый health.txt через
      GitHub API. Коммит запускает пересборку hosts-ai.txt, а сразу после коммита скрипт
      отправляет repository_dispatch в DnsConf, чтобы NextDNS обновился без ожидания крона.
@@ -227,6 +229,15 @@ function Test-Gemini([string]$ip) {
   return @{ Ok = ($gOk -and $aOk); Ai = $aOk; Info = "gemini: $gs | aistudio: $as" }
 }
 
+# Ответ модели без входа через проверяемый адрес. Страницы Google могут отдать 200,
+# а StreamGenerate - ошибку региона 1060, поэтому одного кода 200 мало.
+function Test-GeminiModel([string]$ip) {
+  $r = & (Join-Path $PSScriptRoot 'test-gemini-model.ps1') -Address $ip
+  return ("" + $r).Trim()
+}
+# Хосты веб-чата Gemini: для числового пина на них нужен ответ модели, а не только 200.
+$GeminiPinDomains = @('gemini.google.com', 'bard.google.com', 'geminiweb-pa.clients6.google.com')
+
 # --- собрался ли hosts-ai.txt с текущим MAIN ---
 # Проверка живости MAIN этого не ловит: адрес жив, а сборка в Actions упала, и в hosts-ai.txt
 # (откуда его берут DnsConf и роутер) остался старый мёртвый. Так было 22.11.2026: MAIN из DoH
@@ -256,10 +267,20 @@ function Test-PinHost([string]$domain, [string]$ip) {
     $code = & curl.exe --disable --noproxy '*' -s --connect-timeout 4 -m 8 -o NUL -w '%{http_code}' `
       --resolve "${domain}:443:$ip" -X OPTIONS -H 'Origin: https://gemini.google.com' `
       -H 'Access-Control-Request-Method: POST' "https://$domain/v1/processSession" 2>$null
-    return ($LASTEXITCODE -eq 0 -and $code -in @('200', '204'))
+    $ok = ($LASTEXITCODE -eq 0 -and $code -in @('200', '204'))
+  } else {
+    $code = ("" + (& curl.exe -s --connect-timeout 4 -m 8 -o NUL -w '%{http_code}' --resolve "${domain}:443:$ip" "https://$domain/" 2>$null)).Trim()
+    $ok = ($code -match '^(200|301|302)$')
   }
-  $code = ("" + (& curl.exe -s --connect-timeout 4 -m 8 -o NUL -w '%{http_code}' --resolve "${domain}:443:$ip" "https://$domain/" 2>$null)).Trim()
-  return ($code -match '^(200|301|302)$')
+  if (-not $ok) { return $false }
+  if ($GeminiPinDomains -contains $domain) {
+    $m = Test-GeminiModel $ip
+    if ($m -ne 'answered') {
+      Log "  Пин $domain на ${ip}: модель без входа: $m"
+      return $false
+    }
+  }
+  return $true
 }
 
 function Test-Pins {
@@ -520,19 +541,21 @@ $gemini = $null
 $aiOnly = $null
 foreach ($ip in $cand) {
   $t = Test-Gemini $ip
-  Log "  Gemini $ip : $($t.Info)"
-  if ($t.Ok) { $gemini = $ip; break }
+  $m = 'not-tested'
+  if ($t.Ok) { $m = Test-GeminiModel $ip }
+  Log "  Gemini $ip : $($t.Info), модель без входа: $m"
+  if ($t.Ok -and $m -eq 'answered') { $gemini = $ip; break }
   if ($t.Ai -and -not $aiOnly) { $aiOnly = $ip }
 }
 $geminiState = 'dead'
 if ($gemini) {
   $geminiState = 'clean'
-  Log "Gemini ${gemini}: страницы открываются"
+  Log "Gemini ${gemini}: страницы открываются, модель без входа отвечает"
 } elseif ($aiOnly) {
   $geminiState = 'ai-only'
   $gemini = $aiOnly
-  Log "Gemini: выбран $aiOnly только для страницы AI Studio"
-  Alert 'gemini-sorry' 'ai-hosts: страница Gemini недоступна' 'Подходящий адрес найден только для страницы AI Studio.'
+  Log "Gemini: выбран $aiOnly только для страницы AI Studio (модель не ответила)"
+  Alert 'gemini-sorry' 'ai-hosts: модель Gemini не отвечает' 'Подходящий адрес найден только для страницы AI Studio, модель без входа заблокирована или не ответила.'
 } else {
   Log 'Gemini: подходящего адреса нет, оставляю прежний'
   Alert 'gemini-dead' 'ai-hosts: Gemini лёг' 'Ни веб-чат, ни AI Studio не отвечают ни на одном адресе. Нужен свежий адрес через DoH.'
